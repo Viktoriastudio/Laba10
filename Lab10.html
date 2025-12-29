@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа №10 - jQuery Todo List</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1, h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+        
+        h2 {
+            font-size: 24px;
+            border-left: 5px solid #667eea;
+            padding-left: 15px;
+            margin-top: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 1px solid #eaeaea;
+        }
+        
+        /* ========== КНОПКИ ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+            height: 50px;
+            min-width: 140px;
+            margin: 0;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.2);
+            text-align: center;
+            flex: 1;
+        }
+        
+        /* Убираем все движения и трансформации при наведении */
+        .btn:hover {
+            background: linear-gradient(to right, #5a6fd8, #6a4190);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+        
+        .btn-lab {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.2);
+            min-width: 300px;
+            font-size: 18px;
+            margin: 20px 0;
+            flex: initial;
+        }
+        
+        .btn-lab:hover {
+            background: linear-gradient(to right, #2980b9, #2471a3);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            box-shadow: 0 4px 8px rgba(46, 204, 113, 0.2);
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(to right, #27ae60, #219653);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(to right, #c0392b, #a93226);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #95a5a6, #7f8c8d);
+            box-shadow: 0 4px 8px rgba(149, 165, 166, 0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(to right, #7f8c8d, #6c7b7d);
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+        
+        /* ========== ПАНЕЛЬ АВТО-ОКРАСКИ ========== */
+        .auto-color-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            border: 2px solid #f0f0f0;
+            margin: 25px 0;
+            gap: 20px;
+        }
+        
+        .auto-color-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            white-space: nowrap;
+        }
+        
+        .auto-color-option label {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+        
+        .auto-color-checkbox {
+            width: 17px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex: 1.5;
+            justify-content: flex-end;
+        }
+        
+        .action-buttons .btn {
+            min-width: 140px;
+            flex: 0 1 auto;
+        }
+        
+        /* ========== ФОРМА ДЛЯ ДОБАВЛЕНИЯ ДЕЛ ========== */
+        .add-todo-form {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            align-items: center;
+        }
+        
+        .todo-input {
+            flex-grow: 1;
+            padding: 16px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 16px;
+            height: 50px;
+            transition: border-color 0.3s;
+        }
+        
+        .todo-input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        /* ========== СПИСОК ДЕЛ ========== */
+        .todo-container {
+            margin: 25px 0;
+        }
+        
+        .todo-list {
+            list-style-type: none;
+        }
+        
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            margin: 10px 0;
+            border-radius: 12px;
+            transition: background-color 0.3s, border-color 0.3s;
+            background-color: white;
+            border: 2px solid #f0f0f0;
+            position: relative;
+            overflow: hidden;
+            height: 70px;
+            box-sizing: border-box;
+        }
+        
+        .todo-item:hover {
+            border-color: #667eea;
+            background-color: #f8f9fa;
+        }
+        
+        .todo-item.even {
+            background-color: #f8f9fa;
+        }
+        
+        .todo-item.odd {
+            background-color: white;
+        }
+        
+        .todo-item.completed {
+            opacity: 0.8;
+            background-color: #f1f8e9;
+            border-color: #c5e1a5;
+        }
+        
+        .todo-checkbox {
+            margin-right: 20px;
+            transform: scale(1.4);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        
+        .todo-text {
+            flex-grow: 1;
+            font-size: 17px;
+            padding: 0 10px;
+            transition: color 0.3s;
+            line-height: 1.4;
+            max-height: 40px;
+            overflow: hidden;
+        }
+        
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #7b8a8b;
+        }
+        
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+        
+        /* Убираем трансформации у кнопок действий */
+        .edit-btn {
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .edit-btn:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+        
+        .delete-btn {
+            color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+        
+        .delete-btn:hover {
+            background-color: rgba(231, 76, 60, 0.2);
+        }
+        
+        /* ========== СТАТИСТИКА ========== */
+        .stats {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-around;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            display: block;
+            font-size: 28px;
+            margin-top: 10px;
+            color: #fff;
+        }
+        
+        /* ========== ФОРМА ЗАДАНИЯ 2 ========== */
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        .user-form {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 30px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 17px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 18px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            height: 55px;
+        }
+        
+        .form-group input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .form-group input.error {
+            border-color: #e74c3c;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+        
+        .greeting-message {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .lab-info {
+            background-color: #e3f2fd;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-size: 15px;
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+        }
+        
+        .todo-edit-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        
+        /* ========== ЦЕНТРИРОВАНИЕ ГЛАВНОЙ КНОПКИ ========== */
+        .center-button {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        /* ========== МЕДИА ЗАПРОСЫ ========== */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .auto-color-panel {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .auto-color-option {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .action-buttons {
+                width: 100%;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+                min-width: 100%;
+            }
+            
+            .add-todo-form {
+                flex-direction: column;
+            }
+            
+            .todo-input {
+                width: 100%;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="page-title">Лабораторная работа №10</h1>
+        <p style="text-align: center; color: #7b8a8b; margin-bottom: 40px; font-size: 18px;">Работа с jQuery - интерактивный список дел</p>
+        
+        <!-- ЗАДАНИЕ 1: Интерактивный список дел -->
+        <div class="section">
+            <h2><i class="fas fa-list-check"></i> Интерактивный список дел</h2>
+            
+            <div class="lab-info">
+                <strong>Задание из лабораторной:</strong> При нажатии кнопки изменить заголовок, окрасить четные/нечетные элементы списка, добавить пункт "Изучить jQuery"
+            </div>
+            
+            <!-- Главная кнопка для выполнения задания из лабораторной -->
+            <div class="center-button">
+                <button id="action-btn" class="btn btn-lab">
+                    <i class="fas fa-flask"></i> Выполнить задание лабораторной
+                </button>
+            </div>
+            
+            <!-- Форма для добавления новых дел -->
+            <div class="add-todo-form">
+                <input type="text" id="new-todo" class="todo-input" placeholder="Введите новое дело...">
+                <button id="add-todo-btn" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Добавить дело
+                </button>
+            </div>
+            
+            <!-- Панель авто-окраски и кнопок действий -->
+            <div class="auto-color-panel">
+                <div class="auto-color-option">
+                    <input type="checkbox" id="auto-color" class="auto-color-checkbox">
+                    <label for="auto-color">Автоматически окрашивать новые дела</label>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="clear-completed" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Удалить выполненные
+                    </button>
+                    <button id="mark-all" class="btn btn-secondary">
+                        <i class="fas fa-check-double"></i> Отметить все
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Список дел -->
+            <div class="todo-container">
+                <ul id="todo-list" class="todo-list">
+                    <li class="todo-item" data-id="1">
+                        <input type="checkbox" class="todo-checkbox">
+                        <span class="todo-text">Проснуться</span>
+                        <div class="todo-actions">
+                            <button class="action-btn edit-btn" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+                    <li class="todo-item" data-id="2">
+                        <input type="checkbox" class="todo-checkbox">
+                        <span class="todo-text">Позавтракать</span>
+                        <div class="todo-actions">
+                            <button class="action-btn edit-btn" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+                    <li class="todo-item" data-id="3">
+                        <input type="checkbox" class="todo-checkbox">
+                        <span class="todo-text">Сходить на пары</span>
+                        <div class="todo-actions">
+                            <button class="action-btn edit-btn" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+                    <li class="todo-item" data-id="4">
+                        <input type="checkbox" class="todo-checkbox">
+                        <span class="todo-text">Сделать домашнее задание</span>
+                        <div class="todo-actions">
+                            <button class="action-btn edit-btn" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+                    <li class="todo-item" data-id="5">
+                        <input type="checkbox" class="todo-checkbox">
+                        <span class="todo-text">Отдохнуть</span>
+                        <div class="todo-actions">
+                            <button class="action-btn edit-btn" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Статистика -->
+            <div class="stats" id="todo-stats">
+                <div class="stat-item">
+                    Всего дел
+                    <span class="stat-number" id="total-count">5</span>
+                </div>
+                <div class="stat-item">
+                    Выполнено
+                    <span class="stat-number" id="completed-count">0</span>
+                </div>
+                <div class="stat-item">
+                    Осталось
+                    <span class="stat-number" id="remaining-count">5</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ЗАДАНИЕ 2: Форма -->
+        <div class="section">
+            <h2><i class="fas fa-user-check"></i> Форма с проверкой</h2>
+            
+            <div class="lab-info">
+                <strong>Задание из лабораторной:</strong> Реализовать проверку поля "Имя" при потере фокуса. При отправке формы выводить приветствие без перезагрузки страницы.
+            </div>
+            
+            <div class="form-container">
+                <form id="user-form" class="user-form">
+                    <div class="form-group">
+                        <label for="name"><i class="fas fa-user"></i> Имя:</label>
+                        <input type="text" id="name" placeholder="Введите ваше имя">
+                        <div class="error-message" id="name-error">
+                            <i class="fas fa-exclamation-circle"></i> Поле обязательно для заполнения!
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Пароль:</label>
+                        <input type="password" id="password" placeholder="Введите пароль">
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 40px;">
+                        <button type="submit" class="btn btn-success" style="min-width: 200px;">
+                            <i class="fas fa-paper-plane"></i> Отправить форму
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="greeting" class="greeting-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // ================== ЗАДАНИЕ 1: УЛУЧШЕННЫЙ СПИСОК ДЕЛ ==================
+            
+            // Функция для обновления статистики
+            function updateStats() {
+                let total = $('.todo-item').length;
+                let completed = $('.todo-checkbox:checked').length;
+                let remaining = total - completed;
+                
+                $('#total-count').text(total);
+                $('#completed-count').text(completed);
+                $('#remaining-count').text(remaining);
+            }
+            
+            // Функция для обновления цветов четных/нечетных элементов
+            function updateColors() {
+                $('.todo-item').each(function(index) {
+                    $(this).removeClass('even odd');
+                    if (index % 2 === 0) {
+                        $(this).addClass('even');
+                    } else {
+                        $(this).addClass('odd');
+                    }
+                });
+            }
+            
+            // Инициализация при загрузке
+            updateColors();
+            updateStats();
+            
+            // 1. Оригинальная кнопка из задания лабораторной
+            $('#action-btn').click(function() {
+                // Изменяем заголовок
+                $('#page-title').text('jQuery - выполнение лабораторной работы');
+                
+                // Окрашиваем четные/нечетные элементы
+                updateColors();
+                
+                // Добавляем новый пункт "Изучить jQuery"
+                let newId = Date.now();
+                let newItem = `
+                    <li class="todo-item" data-id="${newId}">
+                        <input type="checkbox" class="todo-checkbox">
+                        <span class="todo-text">Изучить jQuery</span>
+                        <div class="todo-actions">
+                            <button class="action-btn edit-btn" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+                `;
+                $('#todo-list').append(newItem);
+                
+                // Обновляем цвета для нового элемента
+                if ($('#auto-color').is(':checked')) {
+                    updateColors();
+                }
+                updateStats();
+            });
+            
+            // 2. Добавление нового дела
+            $('#add-todo-btn').click(function() {
+                let todoText = $('#new-todo').val().trim();
+                if (todoText === '') {
+                    alert('Введите текст дела!');
+                    return;
+                }
+                
+                let newId = Date.now();
+                let newItem = `
+                    <li class="todo-item" data-id="${newId}">
+                        <input type="checkbox" class="todo-checkbox">
+                        <span class="todo-text">${todoText}</span>
+                        <div class="todo-actions">
+                            <button class="action-btn edit-btn" title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </li>
+                `;
+                
+                $('#todo-list').append(newItem);
+                $('#new-todo').val('');
+                
+                // Если включена опция авто-окраски
+                if ($('#auto-color').is(':checked')) {
+                    updateColors();
+                }
+                
+                updateStats();
+            });
+            
+            // Также добавляем по нажатию Enter
+            $('#new-todo').keypress(function(e) {
+                if (e.which === 13) {
+                    $('#add-todo-btn').click();
+                }
+            });
+            
+            // 3. Обработка клика на чекбокс (отметка выполнения)
+            $(document).on('click', '.todo-checkbox', function() {
+                let todoItem = $(this).closest('.todo-item');
+                if ($(this).is(':checked')) {
+                    todoItem.addClass('completed');
+                } else {
+                    todoItem.removeClass('completed');
+                }
+                updateStats();
+            });
+            
+            // 4. Редактирование дела
+            $(document).on('click', '.edit-btn', function() {
+                let todoItem = $(this).closest('.todo-item');
+                let todoText = todoItem.find('.todo-text');
+                let currentText = todoText.text();
+                
+                // Заменяем текст на input для редактирования
+                let input = `<input type="text" class="todo-edit-input" value="${currentText}" style="width: 100%; height: 40px;">`;
+                todoText.html(input);
+                
+                // Фокус на поле ввода
+                todoText.find('input').focus().select();
+                
+                // Обработка завершения редактирования
+                todoText.find('input').blur(function() {
+                    let newText = $(this).val().trim();
+                    if (newText !== '') {
+                        todoText.text(newText);
+                    }
+                });
+                
+                // Также по нажатию Enter
+                todoText.find('input').keypress(function(e) {
+                    if (e.which === 13) {
+                        $(this).blur();
+                    }
+                });
+            });
+            
+            // 5. Удаление дела
+            $(document).on('click', '.delete-btn', function() {
+                if (confirm('Удалить это дело?')) {
+                    $(this).closest('.todo-item').remove();
+                    updateColors();
+                    updateStats();
+                }
+            });
+            
+            // 6. Удаление всех выполненных дел
+            $('#clear-completed').click(function() {
+                let completedCount = $('.todo-item.completed').length;
+                if (completedCount === 0) {
+                    alert('Нет выполненных дел для удаления!');
+                    return;
+                }
+                
+                if (confirm(`Удалить ${completedCount} выполненных дел?`)) {
+                    $('.todo-item.completed').remove();
+                    updateColors();
+                    updateStats();
+                }
+            });
+            
+            // 7. Отметить все дела
+            $('#mark-all').click(function() {
+                $('.todo-checkbox').prop('checked', true);
+                $('.todo-item').addClass('completed');
+                updateStats();
+            });
+            
+            // ================== ЗАДАНИЕ 2: ФОРМА ==================
+            
+            $('#name').blur(function() {
+                let nameValue = $(this).val().trim();
+                if (nameValue === '') {
+                    $(this).addClass('error');
+                    $('#name-error').show();
+                } else {
+                    $(this).removeClass('error');
+                    $('#name-error').hide();
+                }
+            });
+            
+            $('#user-form').submit(function(event) {
+                event.preventDefault();
+                let userName = $('#name').val().trim();
+                
+                if (userName === '') {
+                    $('#name').addClass('error');
+                    $('#name-error').show();
+                    $('#name').focus();
+                    return false;
+                }
+                
+                // Показываем приветствие
+                $('#greeting')
+                    .html(`<i class="fas fa-smile"></i> Привет, <strong>${userName}</strong>! Рады видеть вас!`)
+                    .slideDown(500);
+                
+                // Скрываем через 5 секунд
+                setTimeout(function() {
+                    $('#greeting').slideUp(500);
+                }, 5000);
+                
+                // Очищаем поля формы
+                $('#password').val('');
+            });
+        });
+    </script>
+</body>
+</html>
